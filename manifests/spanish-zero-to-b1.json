@@ -1,0 +1,32 @@
+{
+  "accountAssociation": {
+    "header": "eyJmaWQiOjEwODc4NzAsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHg4QjA0NjliZTNFYWVGYmJEYjY3MDQxYzIyNmI5NjI4OTQxQTQxRmVkIn0",
+    "payload": "eyJkb21haW4iOiJzcGFuaXNoLXplcm8tdG8tYjEudmVyY2VsLmFwcCJ9",
+    "signature": "Q5LctIIS2Eoncc5gV9mnBRMJwR++CPnR3BcCxXb0rY5kaABSU5Jq6001z49jux734COsTx58ZwGcomRjFvoCUBs="
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "Spanish from zero to B1",
+    "subtitle": "Words and language insights",
+    "description": "2,644 Spanish words from zero to B1, each learned through an English word you know, plus 36 insights into how Spanish builds a sentence.",
+    "tagline": "Spanish through English",
+    "iconUrl": "https://spanish-zero-to-b1.vercel.app/icon.png",
+    "homeUrl": "https://spanish-zero-to-b1.vercel.app/",
+    "imageUrl": "https://spanish-zero-to-b1.vercel.app/og.png",
+    "heroImageUrl": "https://spanish-zero-to-b1.vercel.app/og.png",
+    "buttonTitle": "Learn Spanish",
+    "splashImageUrl": "https://spanish-zero-to-b1.vercel.app/icon.png",
+    "splashBackgroundColor": "#e1301d",
+    "primaryCategory": "education",
+    "tags": [
+      "spanish",
+      "language",
+      "vocabulary",
+      "grammar",
+      "learning"
+    ],
+    "ogTitle": "Spanish from zero to B1",
+    "ogDescription": "2,644 words and 36 language insights, all explained through English.",
+    "ogImageUrl": "https://spanish-zero-to-b1.vercel.app/og.png"
+  }
+}

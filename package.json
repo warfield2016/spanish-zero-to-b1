@@ -1,0 +1,11 @@
+{
+  "name": "spanish-zero-to-b1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@farcaster/quick-auth": "0.1.0"
+  }
+}
