@@ -1,5 +1,7 @@
 # Spanish from zero to B1
 
+[![CI](https://github.com/warfield2016/spanish-zero-to-b1/actions/workflows/test.yml/badge.svg)](https://github.com/warfield2016/spanish-zero-to-b1/actions/workflows/test.yml)
+
 A free vocabulary and grammar course for English speakers. It runs as a Farcaster mini app and as a normal website.
 
 **Open it: https://spanish-zero-to-b1.vercel.app**
