@@ -1,6 +1,7 @@
 // Sync endpoint logic, kept free of real network calls so it can be tested.
 // verify(token, request) -> fid, kv(command array) -> Redis reply.
 import '../merge.js';
+import { isAccountToken, whoIs } from './_account.js';
 const merge = globalThis.PuenteMerge;
 
 // Store only if nobody else wrote since we read (compare-and-set on rev).
@@ -17,6 +18,12 @@ export function makeHandlers({ verify, kv }) {
     const h = request.headers.get('authorization') || '';
     const token = h.startsWith('Bearer ') ? h.slice(7) : '';
     if (!token) return { res: json({ error: 'sign in needed' }, 401) };
+    if (isAccountToken(token)) { // signed in with a username
+      const a = await whoIs(kv, token);
+      if (!a) return { res: json({ error: 'sign in needed' }, 401) };
+      if (+(await kv(['EVAL', RL, '1', 'rl:u' + a.id])) > LIMIT) return { res: json({ error: 'slow down' }, 429) };
+      return { key: 'p:u' + a.id };
+    }
     let fid;
     try { fid = await verify(token, request); if (!fid || !/^\d{1,12}$/.test(String(fid))) throw 0; }
     catch (e) { return { res: json({ error: 'sign in needed' }, 401) }; }

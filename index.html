@@ -199,7 +199,7 @@ mark{background:var(--yel);color:#1d1310;border-radius:6px;padding:0 4px}
 .cert .fine{font-size:13px;color:var(--mute);margin:0 auto;max-width:52ch}
 .sample{position:absolute;top:12px;right:12px;background:var(--yel);color:#1d1310;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px}
 label{display:block;font-weight:600;margin:6px 0}
-input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
 .saved{display:grid;gap:10px;list-style:none;padding:0;margin:0}
 .saved li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center}
 .saved .tx b{font:800 22px Rubik,sans-serif;color:var(--red)}
@@ -224,6 +224,13 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border
 .newr b{display:block;font:800 19px Rubik,sans-serif}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--yel);color:#1d1310;font-weight:600;border-radius:99px;padding:12px 20px;box-shadow:0 8px 24px rgb(0 0 0/.25);z-index:10;animation:pop .4s;max-width:calc(100% - 24px);text-align:center}
 .toast[hidden]{display:none}
+.brand:has(.acct){align-items:center}.brand:has(.acct) b{flex:1 1 0;min-width:max-content}.brand:has(.acct) span{order:1;flex-basis:100%;margin-top:-6px}
+.acct{max-width:45%;border:0;background:var(--red2);color:#fff;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.panel h2{margin:0 0 6px}.panel p{margin:6px 0 12px}.panel .btn{width:100%;margin-top:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px}.chk input{flex:none;width:20px;height:20px;margin:2px 0}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0!important}.err:empty{display:none}
+.code{font:600 clamp(16px,4.6vw,20px) ui-monospace,Menlo,monospace;background:var(--yel2);border-radius:12px;padding:14px;text-align:center;user-select:all;overflow-wrap:anywhere}
 @keyframes pop{0%{transform:translateX(var(--tx,0)) scale(.6);opacity:0}70%{transform:translateX(var(--tx,0)) scale(1.06)}100%{transform:translateX(var(--tx,0)) scale(1);opacity:1}}
 .toast{--tx:-50%}
 .listen{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;background:var(--red);color:#fff;font-weight:600;font-size:17px;min-height:64px;padding:0 26px}
@@ -254,6 +261,7 @@ body{padding-bottom:var(--sab,0px)}
 #modal{padding-bottom:calc(12px + var(--sab,0px))}
 .toast{bottom:calc(20px + var(--sab,0px))}
 button{touch-action:manipulation}
+@media (max-width:430px){.brand b{font-size:21px}.acct{font-size:13px;padding:0 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;inset:0 0 auto;margin:0;border-width:4px}.sample{display:none}}
 </style>
@@ -318,7 +326,8 @@ const fmtDate = s => { const [y, m, d] = s.split('-').map(Number); return new Da
 
 const blank = () => ({ w: {}, days: [], fav: [], ms: { s: [], p: [] }, name: '', cert: null, certs: {}, lv: 'A1', tab: 'w', g: {}, best: {}, today: { d: '', n: 0 }, goals: [], got: [], bx: {}, bu: {}, at: 0 });
 let S = blank(), V = { v: 'home' }, sdk = null, share = null, tick = null, flowLv = null; // flowLv: insight opened from a session, so offer the way back to words
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let moved = false; // another tab switched accounts: write nothing more from this one
+const store = () => { if (moved) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const save = () => { S.at = Date.now(); store(); queueSync(); };
 
 const st = w => S.w[w.es] || { b: 0, d: '', due: '' };
@@ -558,7 +567,7 @@ function home() {
     <p class="note sync" id="syncln">${syncLine()}</p>`;
   }
   return `<header class="top"><div class="wrap">
-    <div class="brand"><b>Spanish: zero → B1</b><span>Vocabulary + language insights, through English</span></div>${tabs}
+    <div class="brand"><b>Spanish: zero → B1</b><span>Vocabulary + language insights, through English</span><button class="acct" data-acct>${AC.name && AC.token ? at(AC.name) : 'Save progress'}</button></div>${tabs}
     <div class="hero">${hero}</div></div>${bridge}</header>
   <main class="wrap">${body}</main>`;
 }
@@ -689,6 +698,31 @@ function saved() {
       ${act.length ? `<ul class="saved">${act.map(row).join('')}</ul>` : '<p class="note">Everything in your box is mastered. Add more, or clear the mastered ones.</p>'}
       ${mas.length ? `<h2>Mastered<span class="h2s">${mas.length}</span></h2><ul class="saved">${mas.map(row).join('')}</ul><div class="actions"><button class="btn ghost" data-clearbox>Clear mastered words</button></div>` : ''}`
     : `<p class="sub">Your practice box is empty.</p><p class="note">Tap the star on any word card, quiz question or missed-word list. The word lands here so you can drill it until it sticks: pick the meaning, type it, or type what you hear.</p>`}</div>`;
+}
+
+/* account and backup */
+const at = n => esc(n.includes('@') ? n : '@' + n);
+const acctForm = (kind, title, btn, extra = '') => `<form class="panel" data-acctform="${kind}"><h2>${title}</h2>${extra}
+    <label for="un">Email or username</label><input type="text" id="un" name="name" value="${esc(AC.name)}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="81" required>
+    ${kind === 'reset' ? '<label for="rc">Recovery code</label><input type="text" id="rc" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>' : ''}
+    <label for="pw">${kind === 'reset' ? 'New password' : 'Password'}</label><input type="password" id="pw" name="password" autocomplete="${kind === 'login' ? 'current-password' : 'new-password'}" ${kind === 'login' ? '' : 'minlength="8"'} maxlength="200" required>
+    ${kind === 'login' && !AC.name && learned() ? `<label class="chk"><input type="checkbox" name="join" checked><span>Add the ${learned()} learned words on this device to my account. Untick if they are someone else's.</span></label>` : ''}
+    <p class="err" role="alert"></p><button class="btn r">${btn}</button></form>`;
+function acct() {
+  const n = learned(), have = `${n} learned word${n === 1 ? '' : 's'}`;
+  let main;
+  if (V.code) main = `<div class="panel"><h2>Save your recovery code</h2><p>It's the only way back in if you forget your password. No email is sent, and this code is shown once.</p>
+      <div class="code" id="rcode">${esc(V.code)}</div><button class="btn ghost" data-copycode>Copy the code</button><button class="btn r" data-codeok>I saved it</button></div>`;
+  else if (AC.token) main = `<div class="panel"><h2 style="overflow-wrap:anywhere">${at(AC.name)}</h2><p id="acln">${acctLine()}</p><button class="btn ghost" data-signout>Sign out</button></div>`;
+  else if (V.mode === 'login') main = acctForm('login', 'Sign in', 'Sign in', AC.name ? '<p>Sign in again to keep syncing. Progress that belongs to another account is never mixed in.</p>' : '') + `<p class="note"><button class="lnk" data-acctmode="create">Create an account</button> · <button class="lnk" data-acctmode="reset">Forgot your password?</button></p>`;
+  else if (V.mode === 'reset') main = acctForm('reset', 'Set a new password', 'Save and sign in', '<p>Use the recovery code you got when you created the account. You get a new code, and other devices are signed out.</p>') + `<p class="note"><button class="lnk" data-acctmode="login">Back to sign in</button></p>`;
+  else main = acctForm('create', 'Create an account', 'Create account', AC.name ? `<p>This starts fresh. The progress of ${at(AC.name)} stays apart, and comes back when they sign in.</p>` : `<p>Your progress on this device (${have}) is saved to the account, and follows you to any phone or computer you sign in on. Only you can see it.</p>`) + `<p class="note">Already have one? <button class="lnk" data-acctmode="login">Sign in</button></p>`;
+  return `<div class="wrap done"><div class="bartop"><button class="x" data-home aria-label="Close">${I.close}</button><b>Your progress</b></div>
+    ${main}
+    ${V.code ? '' : `<div class="panel"><h2>Backup file</h2><p>Download everything you've learned as a file. Restoring a file adds to what's here and never removes progress.</p>
+      <button class="btn ghost" data-backup>Download a backup</button><button class="btn ghost" data-restore>Restore from a backup</button>
+      <input type="file" id="bkfile" accept=".json,application/json" hidden><p class="err" id="bkerr" role="alert"></p></div>
+    ${AC.token ? `<form class="panel" data-acctform="delete"><h2>Delete the account</h2><p>This erases the account and its synced copy for good. This device keeps its progress.</p><label for="dpw">Password</label><input type="password" id="dpw" name="password" autocomplete="current-password" required><p class="err" role="alert"></p><button class="btn ghost">Delete account</button></form>` : ''}`}</div>`;
 }
 
 /* structure */
@@ -896,7 +930,7 @@ const rewardBlock = () => (V.newb || []).map(b => `<div class="newr"><span class
 
 /* render + events */
 const app = document.getElementById('app');
-const VIEWS = { home, trick, card, quiz, done, fail: testFail, cert, saved, rule, drill, rdone, match: matchV, mdone, light: lightV, ldone };
+const VIEWS = { home, acct, trick, card, quiz, done, fail: testFail, cert, saved, rule, drill, rdone, match: matchV, mdone, light: lightV, ldone };
 let lastView = '';
 function render() {
   if (V.v !== 'match' && V.v !== 'light') stopTick();
@@ -962,6 +996,14 @@ app.addEventListener('click', e => {
   if ('cards' in d) { V = { v: 'card', s: V.s, i: 0 }; render(); return say(D[V.s].words[0].es); }
   if ('next' in d) { const s = D[V.s]; if (V.i + 1 < s.words.length) { V.i++; render(); return say(s.words[V.i].es); } startQuiz('learn', s.words, { s: V.s }); return render(); }
   if (d.sync) return syncCmd(d.sync);
+  if ('acct' in d) { V = { v: 'acct', mode: AC.name ? 'login' : 'create' }; return render(); }
+  if (d.acctmode) { V = { v: 'acct', mode: d.acctmode }; return render(); }
+  if ('copycode' in d) { navigator.clipboard?.writeText(V.code).then(() => toast('Recovery code copied'), () => toast('Copy blocked here. Write it down instead.')); return; }
+  if ('codeok' in d) { V = { v: 'acct' }; return render(); }
+  if ('signout' in d) return signOut();
+  if ('acctnow' in d) return acctSync();
+  if ('backup' in d) return backup();
+  if ('restore' in d) return document.getElementById('bkfile').click();
   if (d.fav) { const k = d.fav, has = S.fav.includes(k); S.fav = has ? S.fav.filter(x => x !== k) : [...S.fav, k]; if (has) delete S.bx[k]; else S.bx[k] = 0; S.bu[k] = Date.now(); save(); render(); toast(has ? `${k} left your practice box` : `${k} is in your practice box`); return; }
   if (d.key) { const i = document.getElementById('ans'); if (!i || i.readOnly) return; const a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a; i.value = i.value.slice(0, a) + d.key + i.value.slice(z); V.typed = i.value; i.focus(); i.setSelectionRange(a + 1, a + 1); return; }
   if ('hint' in d) { const it = V.q[V.qi], t = it.w.es.replace(ART, ''); V.typed = document.getElementById('ans')?.value || V.typed; V.hint = Math.min((V.hint || 0) + 1, Math.max(1, t.length - (it.dir === 'type' ? 2 : 1))); return render(); }
@@ -1015,7 +1057,8 @@ document.addEventListener('click', async e => {
   }
 });
 
-app.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('[data-typer]')) V.tres ? nextQ() : checkTyped(); });
+app.addEventListener('change', e => { if (e.target.id === 'bkfile' && e.target.files[0]) restore(e.target.files[0]); });
+app.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('[data-acctform]')) return acctSubmit(e.target); if (e.target.matches('[data-typer]')) V.tres ? nextQ() : checkTyped(); });
 // letter keys must not steal focus from the answer box, or the phone keyboard closes
 const keepFocus = e => { if (e.target.closest('.key')) e.preventDefault(); };
 app.addEventListener('pointerdown', keepFocus); app.addEventListener('mousedown', keepFocus);
@@ -1056,21 +1099,59 @@ function fix() {
   }
 }
 const RENAMED = [['el moratón', 'el moretón']];
-function start(data) {
-  try { S = data && data.w ? data : JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { S = {}; }
+const BAK = KEY + '.bak'; // yesterday's copy, in case the main one is ever damaged
+const isSave = x => !!x && typeof x === 'object' && !!x.w && typeof x.w === 'object' && !Array.isArray(x.w);
+const readSave = k => { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return isSave(x) ? x : null; } catch (e) { return null; } };
+function start() {
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+  const main = readSave(KEY);
+  if (raw && !main) try { localStorage.setItem(KEY + '.damaged', raw); } catch (e) {} // never write over a save we couldn't read
+  S = main || readSave(BAK) || {};
+  if (main && Object.keys(main.w).length) try { // one spare copy a day
+    if (localStorage.getItem(BAK + '.day') !== T()) { localStorage.setItem(BAK, raw); localStorage.setItem(BAK + '.day', T()); }
+  } catch (e) {}
   fix(); render();
+}
+// Take in progress from somewhere else (a file, another tab). It is combined, never swapped in.
+function takeIn(x) { S = PuenteMerge(S, x); fix(); }
+// Another tab saved: combine, so the tab that saves last can't undo the other one's work.
+window.addEventListener('storage', e => {
+  if (e.key === ACKEY) { moved = true; setTimeout(() => location.reload(), 300); return; }
+  if (moved || e.key !== KEY || !e.newValue) return;
+  try { const x = JSON.parse(e.newValue); if (isSave(x)) { takeIn(x); if (V.v === 'home' || V.v === 'saved') render(); } } catch (err) {}
+});
+
+/* backup file */
+function backup() {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'spanish-zero-to-b1', version: 1, saved: new Date().toISOString(), state: S })], { type: 'application/json' }));
+  a.href = url; a.download = `spanish-progress-${T()}.json`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+async function restore(file) {
+  const err = document.getElementById('bkerr'), before = learned();
+  try {
+    if (file.size > 5e6) throw 0;
+    const x = JSON.parse(await file.text()), st = isSave(x) ? x : x && x.state;
+    if (!isSave(st)) throw 0;
+    takeIn(st); save();
+    const n = learned() - before;
+    toast(n > 0 ? `Restored. ${n} more learned word${n === 1 ? '' : 's'}.` : 'Restored. You already had everything in it.');
+    render();
+  } catch (e) { if (err) err.textContent = "That file isn't a progress backup. Nothing was changed."; }
 }
 
 /* sync across devices: the Farcaster account (Quick Auth) is the key, /api/sync keeps the combined copy */
 const SY = { st: 'local', t: null, busy: false, again: false, who: '', web: false };
 // On farcaster.xyz each sign-in is confirmed on the phone, so on the web we only sync once this device has opted in (S.sync === true).
-const syncAuto = () => !!sdk?.quickAuth && S.sync !== false && (!SY.web || S.sync === true);
+// A username account takes over from Farcaster while it is signed in, so two people's progress can't meet here.
+const syncAuto = () => !AC.token && !!sdk?.quickAuth && S.sync !== false && (!SY.web || S.sync === true);
 function queueSync(ms = 4000) {
+  if (AC.token) { clearTimeout(AY.t); AY.t = setTimeout(acctSync, ms); }
   if (!syncAuto() || SY.st === 'none') return;
   clearTimeout(SY.t); SY.t = setTimeout(syncNow, ms);
 }
 async function syncNow() {
-  if (!sdk?.quickAuth || S.sync === false || SY.st === 'none') return;
+  if (AC.token || !sdk?.quickAuth || S.sync === false || SY.st === 'none') return;
   if (SY.busy) { SY.again = true; return; }
   SY.busy = true; SY.again = false; clearTimeout(SY.t);
   if (SY.st !== 'on') { SY.st = 'wait'; syncPaint(); }
@@ -1078,15 +1159,17 @@ async function syncNow() {
     const r = await sdk.quickAuth.fetch('/api/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(S) });
     if (r.status === 503) { SY.st = 'none'; return; }
     if (!r.ok) throw new Error('sync ' + r.status);
-    const { state } = await r.json(), was = JSON.stringify(S);
+    const { state } = await r.json(); if (AC.token) return; // signed in to an account while this was on its way
+    const was = JSON.stringify(S);
     S = PuenteMerge(S, state); S.sync = true; fix(); store(); SY.st = 'on';
     if (JSON.stringify(S) !== was && (V.v === 'home' || V.v === 'saved')) { checkRewards(); render(); }
   } catch (e) { SY.st = SY.web && S.sync !== true ? 'ask' : 'err'; }
   finally { SY.busy = false; syncPaint(); if (SY.again) queueSync(800); }
 }
 function syncLine() {
+  if (AC.token) return acctLine();
   const t = {
-    local: 'Progress is saved on this device. Open the app in Farcaster to sync it to your account on every device.',
+    local: 'Progress is saved in this browser only. <button class="lnk" data-acct>Create an account</button> to keep it safe and use it on every device.',
     none: 'Progress is saved on this device.',
     wait: `Syncing with your Farcaster account${SY.who ? ' ' + esc(SY.who) : ''}…`,
     on: `Synced with your Farcaster account${SY.who ? ' ' + esc(SY.who) : ''}: phone, tablet and web. <button class="lnk" data-sync="off">Turn off</button>`,
@@ -1096,7 +1179,7 @@ function syncLine() {
   if (S.sync === false && sdk?.quickAuth) return `Sync is off. Progress stays on this device. <button class="lnk" data-sync="on">Turn on</button> <button class="lnk" data-sync="del">Delete the synced copy</button>`;
   return t[SY.st] || t.local;
 }
-const syncPaint = () => { const el = document.getElementById('syncln'); if (el) el.innerHTML = syncLine(); };
+const syncPaint = () => { for (const [id, f] of [['syncln', syncLine], ['acln', acctLine]]) { const el = document.getElementById(id); if (el) el.innerHTML = f(); } };
 async function syncCmd(c) {
   if (c === 'off') { S.sync = false; store(); toast('Sync is off on this device'); }
   if (c === 'on') { S.sync = true; store(); syncNow(); }
@@ -1107,9 +1190,81 @@ async function syncCmd(c) {
   }
   syncPaint();
 }
-document.addEventListener('visibilitychange', () => { if (syncAuto()) syncNow(); }); // leaving: push now. Coming back: pick up other devices
-window.addEventListener('pagehide', () => { if (syncAuto() && !SY.busy) syncNow(); }); // some phone webviews close without a visibility change
-start({});
+
+/* username account: same /api/sync, signed in with a token kept apart from the progress so it never ends up in a backup */
+const ACKEY = 'puente.account', AY = { st: 'wait', t: null, busy: false, again: false };
+const loadAcct = () => { try { const a = JSON.parse(localStorage.getItem(ACKEY) || 'null') || {}; return { name: String(a.name || ''), token: String(a.token || '') }; } catch (e) { return { name: '', token: '' }; } };
+let AC = loadAcct();
+const setAcct = (name, token) => { AC = { name, token }; try { localStorage.setItem(ACKEY, JSON.stringify(AC)); } catch (e) {} };
+// Whose progress is on this device? AC.name, or nobody's yet ('').
+// Progress that isn't the signed-in person's waits in its own slot, so accounts sharing a browser never mix.
+const slot = name => KEY + '@' + name;
+const putAside = name => { try { if (S.at || Object.keys(S.w).length) localStorage.setItem(slot(name), JSON.stringify(S)); return true; } catch (e) { return false; } };
+const startFrom = x => { const { tab, lv } = S; S = Object.assign(blank(), { tab, lv }, x); fix(); try { localStorage.removeItem(BAK); localStorage.removeItem(BAK + '.day'); } catch (e) {} };
+function switchTo(name, token, join) { // join: add the unclaimed progress on this device to the account
+  if (AC.name !== name && (AC.name || !join)) {
+    if (!putAside(AC.name)) return false;
+    startFrom(null);
+  }
+  const mine = readSave(slot(name)); if (mine) takeIn(mine); // changes that hadn't reached the account last time
+  setAcct(name, token); store();
+  try { localStorage.removeItem(slot(name)); } catch (e) {}
+  return true;
+}
+const acctCall = (body, token) => fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+function acctLine() {
+  return { wait: 'Saving your progress to your account…', on: 'Progress is saved to your account.',
+    err: `Couldn't reach your account just now. Your progress is safe on this device and syncs next time. <button class="lnk" data-acctnow>Try again</button>` }[AY.st];
+}
+async function acctSync() {
+  const token = AC.token; if (!token || moved) return;
+  if (AY.busy) { AY.again = true; return; }
+  AY.busy = true; AY.again = false; clearTimeout(AY.t);
+  try {
+    const r = await fetch('/api/sync', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(S) });
+    if (AC.token !== token || moved) return; // signed out or switched while this was on its way
+    if (r.status === 401) { setAcct(AC.name, ''); toast('You were signed out. Sign in again to keep syncing.'); if (V.v === 'home' || V.v === 'acct') { if (V.v === 'acct') V = { v: 'acct', mode: 'login' }; render(); } return; }
+    if (!r.ok) throw new Error('sync ' + r.status);
+    const { state } = await r.json(); if (AC.token !== token || moved) return;
+    const was = JSON.stringify(S);
+    takeIn(state); store(); AY.st = 'on';
+    if (JSON.stringify(S) !== was && (V.v === 'home' || V.v === 'saved')) { checkRewards(); render(); }
+  } catch (e) { AY.st = 'err'; }
+  finally { AY.busy = false; syncPaint(); if (AY.again) queueSync(800); }
+}
+async function acctSubmit(form) {
+  const action = form.dataset.acctform, f = Object.fromEntries(new FormData(form)), err = form.querySelector('.err'), btn = form.querySelector('.btn');
+  if (btn.disabled) return;
+  if (action === 'delete' && !confirm('Delete your account and its synced copy? This cannot be undone.')) return;
+  err.textContent = ''; btn.disabled = true;
+  try {
+    const r = await acctCall({ action, name: action === 'delete' ? AC.name : f.name, password: f.password, code: f.code }), j = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = j.error || 'Something went wrong. Try again.'; return; }
+    if (action === 'delete') { setAcct('', ''); toast('Account deleted. This device keeps its progress.'); V = { v: 'home' }; return render(); }
+    AY.st = 'wait';
+    if (!switchTo(j.name, j.token, action !== 'login' || !!f.join)) { err.textContent = 'This browser is out of storage space, so nothing was changed.'; return; }
+    V = { v: 'acct', code: j.code }; render();
+    await acctSync();
+  } catch (e) { err.textContent = "Couldn't connect. Your progress is safe on this device. Try again."; }
+  finally { btn.disabled = false; }
+}
+async function signOut() {
+  const token = AC.token;
+  await acctSync(); // last changes first
+  if (!AC.token) return; // the session had already ended
+  // Out of sight for the next person, but kept until it is safely in the account.
+  if (AY.st !== 'on' && !putAside(AC.name)) return toast("Couldn't reach your account, so you're still signed in. Try again.");
+  const guest = readSave(slot(''));
+  startFrom(guest); setAcct('', ''); store();
+  try { localStorage.removeItem(slot('')); } catch (e) {}
+  acctCall({ action: 'logout' }, token).catch(() => {});
+  toast('Signed out. Your progress is waiting in your account.'); V = { v: 'home' }; render();
+}
+
+document.addEventListener('visibilitychange', () => { acctSync(); if (syncAuto()) syncNow(); }); // leaving: push now. Coming back: pick up other devices
+window.addEventListener('pagehide', () => { if (!AY.busy) acctSync(); if (syncAuto() && !SY.busy) syncNow(); }); // some phone webviews close without a visibility change
+start();
+acctSync();
 
 /* Farcaster mini app: only inside a host frame or webview */
 (async () => {

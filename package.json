@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "keys": "UPDATE_KEYS=1 node --test test/progress.test.mjs"
   },
   "dependencies": {
     "@farcaster/quick-auth": "0.1.0"
