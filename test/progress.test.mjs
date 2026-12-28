@@ -7,10 +7,10 @@ import { makeAccount } from '../api/_account.js';
 import { fakeRedis } from './fake-redis.mjs';
 
 globalThis.window = globalThis;
-for (const f of ['words.js', 'words-a2.js', 'words-b1.js', 'grammar.js']) new Function(readFileSync(f, 'utf8'))();
+for (const f of ['words.js', 'words-a2.js', 'words-b1.js', 'grammar.js', 'start.js']) new Function(readFileSync(f, 'utf8'))();
 const merge = globalThis.PuenteMerge;
 const words = [...window.SESSIONS, ...window.SESSIONS_A2, ...window.SESSIONS_B1].flatMap(s => s.w.trim().split('\n')).map(l => l.split('|')[0]);
-const insights = window.GRAMMAR.map(g => g.id);
+const insights = [...window.GRAMMAR, ...window.START].map(g => g.id);
 
 // Progress is stored under the Spanish word and the insight id. progress-keys.json lists every one ever published.
 test('no word or insight that holds progress was removed or renamed', () => {
