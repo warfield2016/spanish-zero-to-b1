@@ -1347,8 +1347,7 @@ async function pickLang(l, first) {
 }
 setLang('en'); hold = wantLang() === 'ru';
 start();
-if (hold) pickLang('ru', true);
-acctSync();
+if (hold) pickLang('ru', true).then(acctSync); else acctSync(); // after the language, so a "signed out" message is in the right one
 
 /* Farcaster mini app: only inside a host frame or webview */
 (async () => {
