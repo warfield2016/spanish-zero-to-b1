@@ -30,7 +30,7 @@ There is no official word list for A1 to B1, so the words were chosen to cover t
 
 ## How it works
 
-The page is plain HTML and JavaScript with no build step. One small server function syncs progress between devices.
+The page is plain HTML and JavaScript with no build step. Two small server functions handle accounts and sync progress between devices.
 
 ```
 index.html                 the app
@@ -38,11 +38,18 @@ words*.js                  the words, one line each
 grammar.js                 the language insights and drills
 audio/                     the clips, and the list of them
 merge.js                   combines progress from two devices
-api/                       sync, for people signed in with Farcaster
+api/                       accounts and sync
 manifests/                 the Farcaster mini app listing
 ```
 
-Inside Farcaster, progress syncs to your Farcaster account. You can turn that off or delete the synced copy. On the normal website, progress stays on your device.
+## Your progress
+
+- **In the browser:** progress is saved as you go. A spare copy is kept once a day, in case the main one is damaged.
+- **With an account:** pick a username and a password, and the progress on your device is saved to the account. Sign in anywhere else and both sides are combined. There is no email, so keep the recovery code: it is the only way to reset a password.
+- **As a file:** download a backup, and restore it on any device. Restoring adds to what is there.
+- **In Farcaster:** progress syncs to your Farcaster account. You can turn that off or delete the synced copy.
+
+To move progress from the old address (puente-a1-spanish.vercel.app) or from Farcaster, open the course there, sign in to your account, then sign in here.
 
 `merge.js` runs in both the page and the server, so every device combines progress the same way. If two devices sync at once, neither overwrites the other.
 
@@ -52,10 +59,10 @@ Inside Farcaster, progress syncs to your Farcaster account. You can turn that of
 git clone https://github.com/warfield2016/spanish-zero-to-b1
 cd spanish-zero-to-b1
 python3 -m http.server 8000   # then open http://localhost:8000
-npm test                      # checks the words, audio files and sync
+npm test                      # checks the words, audio files, accounts and sync
 ```
 
-To host your own copy, deploy the folder to Vercel. For sync, connect an Upstash Redis store to the project and set `APP_DOMAINS` to your address. For Farcaster, sign your own listing in `manifests/`, because the ones here only work for my addresses.
+To host your own copy, deploy the folder to Vercel. For accounts and sync, connect an Upstash Redis store to the project and set `APP_DOMAINS` to your address. For Farcaster, sign your own listing in `manifests/`, because the ones here only work for my addresses.
 
 ## Edit the words
 
@@ -65,7 +72,7 @@ Each word is one line:
 Spanish|English|memory hook|example|example in English
 ```
 
-Spanish entries must be unique across all levels, because progress is saved per word. After changing a word, record a new clip and update `audio/index.json`.
+Spanish entries must be unique across all levels, because progress is saved per word. The tests fail if a published word disappears. To correct a spelling, add the old and new spelling to `RENAMED` in `index.html`. After adding words, run `npm run keys`. After changing a word, record a new clip and update `audio/index.json`.
 
 ## Audio
 

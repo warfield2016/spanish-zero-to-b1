@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 globalThis.window = globalThis;
 for (const f of ['words.js', 'words-a2.js', 'words-b1.js', 'grammar.js']) new Function(readFileSync(f, 'utf8'))();
 const { makeHandlers } = await import('../api/_core.js');
+const { fakeRedis } = await import('./fake-redis.mjs');
 
 const levels = { A1: window.SESSIONS, A2: window.SESSIONS_A2, B1: window.SESSIONS_B1 };
 const lines = s => s.w.trim().split('\n');
@@ -33,19 +34,6 @@ test('every audio clip in the index exists', () => {
   for (const k of JSON.parse(readFileSync('audio/index.json', 'utf8'))) assert.ok(existsSync(`audio/${k}.m4a`), k);
 });
 
-// A stand-in for Redis with the same compare-and-set rule.
-function fakeRedis() {
-  const db = {};
-  return async ([cmd, ...a]) => {
-    if (cmd === 'HMGET') return [db[a[0]]?.rev, db[a[0]]?.s];
-    if (cmd === 'DEL') return delete db[a[0]];
-    if (a[2].startsWith('rl:')) return 1;
-    const [, , key, rev, next, s] = a;
-    if ((db[key]?.rev || '0') !== rev) return 0;
-    db[key] = { rev: next, s };
-    return 1;
-  };
-}
 const post = (body, token = 'ok') => new Request('https://x/api/sync', { method: 'POST', headers: token ? { authorization: `Bearer ${token}` } : {}, body: JSON.stringify(body) });
 const verify = async t => { if (t !== 'ok') throw new Error('bad token'); return 1; };
 
