@@ -1,4 +1,5 @@
-// Accounts for learners outside Farcaster: a username, a password and a recovery code. No email.
+// Accounts for learners outside Farcaster: a username or email address, a password and a recovery code.
+// An email address is only a name to sign in with: it is not verified and nothing is ever sent to it.
 // Kept free of real network calls so it can be tested. kv(command array) -> Redis reply.
 //
 // Redis keys:  u:<name>           the account: { id, salt, hash, code, v }
@@ -28,7 +29,7 @@ function newCode() {
 const codeKey = c => sha(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''));
 
 export const cleanName = n => (typeof n === 'string' ? n.trim().replace(/^@/, '').toLowerCase() : '');
-const okName = n => /^[a-z0-9_.-]{3,24}$/.test(n);
+const okName = n => /^[a-z0-9_.-]{3,24}$/.test(n) || (n.length <= 80 && /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(n));
 const okPw = p => typeof p === 'string' && p.length >= 8 && p.length <= 200;
 
 export const isAccountToken = t => typeof t === 'string' && t.startsWith(PREFIX);
@@ -72,13 +73,13 @@ export function makeAccount({ kv }) {
     }
 
     const name = cleanName(b.name), ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
-    if (!okName(name)) return fail('Usernames are 3 to 24 letters, numbers, dots, dashes or underscores.', 400);
+    if (!okName(name)) return fail('Use an email address, or a username of 3 to 24 letters, numbers, dots, dashes or underscores.', 400);
 
     if (b.action === 'create') {
       if (!okPw(b.password)) return fail('Use a password with at least 8 characters.', 400);
       if (await over('new:' + ip, 10, 3600)) return fail('Too many new accounts from here. Try again in an hour.', 429);
       const { u, code } = await makeUser(b.password);
-      if (+(await kv(['HSETNX', 'u:' + name, 'j', JSON.stringify(u)])) !== 1) return fail('That username is taken. Pick another, or sign in if it is yours.', 409);
+      if (+(await kv(['HSETNX', 'u:' + name, 'j', JSON.stringify(u)])) !== 1) return fail('That name already has an account. Sign in if it is yours, or pick another.', 409);
       return json({ name, token: await signIn(name, u), code });
     }
 
@@ -89,7 +90,7 @@ export function makeAccount({ kv }) {
 
     if (b.action === 'reset') {
       if (!okPw(b.password)) return fail('Use a password with at least 8 characters.', 400);
-      if (!u || !same(codeKey(b.code), u.code)) return fail('That username and recovery code do not match.', 401);
+      if (!u || !same(codeKey(b.code), u.code)) return fail('That name and recovery code do not match.', 401);
       const { u: nu, code } = await makeUser(b.password, u);
       await kv(['HSET', 'u:' + name, 'j', JSON.stringify(nu)]);
       return json({ name, token: await signIn(name, nu), code });
@@ -97,7 +98,7 @@ export function makeAccount({ kv }) {
 
     const pw = typeof b.password === 'string' ? b.password.slice(0, 200) : '';
     const hash = await hashPw(pw, u ? u.salt : 'nobody'); // hash either way, so timing doesn't reveal which names exist
-    if (!u || !same(hash, u.hash)) return fail('Wrong username or password.', 401);
+    if (!u || !same(hash, u.hash)) return fail('Wrong name or password.', 401);
 
     if (b.action === 'delete') {
       await kv(['DEL', 'p:u' + u.id, 'u:' + name]);

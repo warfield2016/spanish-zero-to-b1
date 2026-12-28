@@ -45,9 +45,10 @@ manifests/                 the Farcaster mini app listing
 ## Your progress
 
 - **In the browser:** progress is saved as you go. A spare copy is kept once a day, in case the main one is damaged.
-- **With an account:** pick a username and a password, and the progress on your device is saved to the account. Sign in anywhere else and both sides are combined. There is no email, so keep the recovery code: it is the only way to reset a password.
+- **With an account:** sign in with an email address or a username, plus a password. Creating an account saves the progress on your device to it. The address is only a name: it isn't verified and nothing is sent to it, so keep the recovery code. It is the only way to reset a password.
+- **On a shared device:** every account keeps its own progress. Signing out clears the screen for the next person, and yours comes back when you sign in.
 - **As a file:** download a backup, and restore it on any device. Restoring adds to what is there.
-- **In Farcaster:** progress syncs to your Farcaster account. You can turn that off or delete the synced copy.
+- **In Farcaster:** progress syncs to your Farcaster account, unless you sign in with a username. You can turn that off or delete the synced copy.
 
 To move progress from the old address (puente-a1-spanish.vercel.app) or from Farcaster, open the course there, sign in to your account, then sign in here.
 

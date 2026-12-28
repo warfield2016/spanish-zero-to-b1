@@ -115,3 +115,10 @@ test('deleting an account needs the password and erases the account and its prog
   assert.equal((await call(sync, full(), a.token)).status, 401);
   assert.deepEqual([...kv.db.keys()].filter(k => /^[up]:/.test(k)), []);
 });
+
+test('an email address works as a sign-in name, in any letter case', async () => {
+  const { account } = setup();
+  assert.equal((await call(account, { action: 'create', name: 'Learner@Example.com', password: PW })).name, 'learner@example.com');
+  assert.equal((await call(account, { action: 'login', name: 'learner@example.com', password: PW })).status, 200);
+  for (const bad of ['a@b', 'a b@example.com', 'x|y@example.com', '']) assert.equal((await call(account, { action: 'create', name: bad, password: PW })).status, 400);
+});
