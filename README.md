@@ -23,7 +23,7 @@ The explanations come in **English or Russian**. The Russian isn't a translation
 
 - **Start from zero:** 12 short lessons for a complete beginner, with 43 drills. The alphabet, reading rules, stress, gender, plurals, the first verbs, and how to remember words. They come before the A1 words.
 - **36 language insights** with 105 drills. Each explains why Spanish works the way it does, from dropping "I" to the subjunctive.
-- **Recorded audio** for every word, example and insight sentence: 3,188 clips.
+- **Recorded audio** for every word, example and insight sentence: 3,190 clips.
 - **Five question types:** pick the meaning, pick the Spanish, listen and pick, type it, and listen and type. Typing forgives a missing accent or a small typo and shows the right spelling.
 - **Spaced review:** a word counts as mastered after right answers on three different days. Reviews then come further and further apart.
 - **Games:** Match, against the clock, and Lightning, 60 seconds of right or wrong.
@@ -88,4 +88,6 @@ The tests fail if the two files don't match. After changing a word, record a new
 
 ## Audio
 
-Made with [Piper](https://github.com/OHF-Voice/piper1-gpl) and the `es_MX-claude-high` voice from [piper-voices](https://huggingface.co/rhasspy/piper-voices) by HirCoir. The clips that only the first lessons use were made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) and its `ef_dora` voice (Apache 2.0).
+Made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) and its `ef_dora` voice (Apache 2.0), at 0.9 speed, with the volume evened out.
+
+Browsers keep clips for a year. When you re-record existing clips, change `CLIPS_V` in `index.html`, or people will keep hearing the old ones.
