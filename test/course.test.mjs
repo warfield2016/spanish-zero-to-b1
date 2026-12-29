@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 globalThis.window = globalThis;
-for (const f of ['words.js', 'words-a2.js', 'words-b1.js', 'grammar.js']) new Function(readFileSync(f, 'utf8'))();
+for (const f of ['words.js', 'words-a2.js', 'words-b1.js', 'grammar.js', 'start.js']) new Function(readFileSync(f, 'utf8'))();
 const { makeHandlers } = await import('../api/_core.js');
 const { fakeRedis } = await import('./fake-redis.mjs');
 
@@ -32,6 +32,18 @@ test('the counts in the README and Farcaster listing are right', () => {
 
 test('every audio clip in the index exists', () => {
   for (const k of JSON.parse(readFileSync('audio/index.json', 'utf8'))) assert.ok(existsSync(`audio/${k}.m4a`), k);
+});
+
+test('everything the course can say has a clip, and the README counts them', () => {
+  const clips = JSON.parse(readFileSync('audio/index.json', 'utf8')), have = new Set(clips);
+  const key = t => { let h = 0x811c9dc5; for (const c of t.replace(/[¿¡?!*]/g, '').trim()) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+  const need = words.flatMap(w => [w[0], w[3]]);
+  for (const g of [...window.GRAMMAR, ...window.START]) {
+    need.push(...(g.tb || []).map(r => r[1]), ...g.ex.map(e => e[0]));
+    for (const d of g.d) need.push(d.b, ...(d.alt || []), d.s || (d.c?.includes('___') && d.c.replace(/\s*\(.*?\)\s*$/, '').replace('___', d.o[0])));
+  }
+  assert.deepEqual([...new Set(need.filter(Boolean))].filter(t => !have.has(key(t))), []);
+  assert.ok(readFileSync('README.md', 'utf8').includes(`${clips.length.toLocaleString('en-US')} clips`));
 });
 
 const post = (body, token = 'ok') => new Request('https://x/api/sync', { method: 'POST', headers: token ? { authorization: `Bearer ${token}` } : {}, body: JSON.stringify(body) });

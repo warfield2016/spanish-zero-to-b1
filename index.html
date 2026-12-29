@@ -428,6 +428,7 @@ const bridge = () => `<div class="wrap banks"><span>${tr('English', 'русск�
 /* speech */
 // Recorded clips (audio/) play everywhere, including Android webviews that have no speech engine
 // and iPhones on silent. If a clip is missing, fall back to the device's own Spanish voice.
+const CLIPS_V = 'dora'; // clips are cached for a year: change this whenever they are recorded again
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null; let voice = null, nVoices = 0, clips = null, player = null;
 const pickVoice = () => { try { const v = synth.getVoices(); nVoices = v.length; voice = v.find(x => /^es[-_](MX|US|419)/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null; } catch (e) {} };
 if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
@@ -440,9 +441,9 @@ function speak(t) {
   try { synth.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'es-MX'; if (voice) u.voice = voice; u.rate = .9; synth.speak(u); } catch (e) {}
 }
 function say(raw) {
-  const t = sayText(raw), k = clipKey(t);
+  const t = sayText(raw), k = clipKey(t); if (!t) return;
   if (clips && clips.has(k)) {
-    try { player = player || new Audio(); player.src = `audio/${k}.m4a`; const p = player.play(); if (p) p.catch(() => speak(t)); return; } catch (e) {}
+    try { player = player || new Audio(); player.src = `audio/${k}.m4a?v=${CLIPS_V}`; const p = player.play(); if (p) p.catch(() => speak(t)); return; } catch (e) {}
   }
   speak(t);
 }
