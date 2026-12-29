@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { makeHandlers } from '../api/_core.js';
 import { makeAccount } from '../api/_account.js';
 import { fakeRedis } from './fake-redis.mjs';
+import { scryptSync } from 'node:crypto';
 
 globalThis.window = globalThis;
 for (const f of ['words.js', 'words-a2.js', 'words-b1.js', 'grammar.js', 'start.js']) new Function(readFileSync(f, 'utf8'))();
@@ -121,4 +122,27 @@ test('an email address works as a sign-in name, in any letter case', async () =>
   assert.equal((await call(account, { action: 'create', name: 'Learner@Example.com', password: PW })).name, 'learner@example.com');
   assert.equal((await call(account, { action: 'login', name: 'learner@example.com', password: PW })).status, 200);
   for (const bad of ['a@b', 'a b@example.com', 'x|y@example.com', '']) assert.equal((await call(account, { action: 'create', name: bad, password: PW })).status, 400);
+});
+
+test('a recovery code works once, even when it is used twice at the same moment', async () => {
+  const { kv, account } = setup(), a = await call(account, { action: 'create', name: 'ana', password: PW });
+  const two = await Promise.all(['first password', 'second password'].map(password => call(account, { action: 'reset', name: 'ana', code: a.code, password })));
+  assert.deepEqual(two.map(r => r.status).sort(), [200, 401]);
+  const b = two.find(r => r.status === 200);
+  const [gone, reset] = await Promise.all([call(account, { action: 'delete', name: 'ana', password: two[0] === b ? 'first password' : 'second password' }), call(account, { action: 'reset', name: 'ana', code: b.code, password: 'third password' })]);
+  assert.deepEqual([gone.status, reset.status].sort(), [200, 401]);
+  assert.equal(kv.db.has('u:ana'), reset.status === 200); // a deleted account never comes back
+});
+
+test('an account from before the stronger password hash signs in, is upgraded and keeps its devices', async () => {
+  const { kv, sync, account } = setup(), a = await call(account, { action: 'create', name: 'ana', password: PW });
+  const u = JSON.parse(kv.db.get('u:ana').j); delete u.k; u.hash = scryptSync(PW, u.salt, 32).toString('hex');
+  kv.db.set('u:ana', { j: JSON.stringify(u) });
+  await call(sync, full(), a.token);
+  assert.equal((await call(account, { action: 'login', name: 'ana', password: 'wrong password' })).status, 401);
+  assert.equal((await call(account, { action: 'login', name: 'ana', password: PW })).status, 200);
+  const now = JSON.parse(kv.db.get('u:ana').j);
+  assert.equal(now.k, 2); assert.notEqual(now.hash, u.hash); assert.equal(now.id, u.id); assert.equal(now.code, u.code);
+  assert.equal((await call(account, { action: 'login', name: 'ana', password: PW })).status, 200);
+  assert.equal(Object.keys((await call(sync, {}, a.token)).state.w).length, words.length);
 });
