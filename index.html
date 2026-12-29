@@ -1159,6 +1159,7 @@ function fix() {
     if (S.w[from] && !S.w[to]) S.w[to] = S.w[from];
     if (S.fav.includes(from) && !S.fav.includes(to)) { S.fav = S.fav.map(k => k === from ? to : k); S.bx[to] = S.bx[from] || 0; S.bu[to] = Date.now(); }
   }
+  S = PuenteMerge(S, {}); // rebuild from checked values: the pages print some of them as they are
 }
 const RENAMED = [['el moratón', 'el moretón']];
 const BAK = KEY + '.bak'; // yesterday's copy, in case the main one is ever damaged

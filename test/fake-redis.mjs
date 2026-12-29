@@ -12,6 +12,11 @@ export function fakeRedis() {
     if (cmd !== 'EVAL') throw new Error('fake Redis has no ' + cmd);
     const [script, , key, ...args] = a;
     if (script.includes("'INCR'")) { const n = (db.get(key) || 0) + 1; db.set(key, n); return n; }
+    if (script.includes("'j'")) { // change an account only if it is still the one we read
+      if (hash(key).j !== args[0]) return 0;
+      if (args[1]) db.set(key, { j: args[1] }); else db.delete(key);
+      return 1;
+    }
     if ((hash(key).rev || '0') !== args[0]) return 0; // compare-and-set
     db.set(key, { rev: args[1], s: args[2] });
     return 1;
